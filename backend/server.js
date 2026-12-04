@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from "cors";
+import apiRouter from "./routes/api.js";
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.get('/healthz', (req, res) => {
         status: 'OK'
     });
 });
+
+app.use("/api", apiRouter);
 
 app.listen(3000,
     () => console.log("Server listening on port 3000")

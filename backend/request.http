@@ -1,0 +1,28 @@
+### Inscription d'un utilisateur
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "alice@test.com",
+    "password": "alice1234",
+    "firstname": "Alice"
+}
+
+###
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "bob@test.com",
+    "password": "bob1234",
+    "firstname": "Bob"
+}
+
+### Connexion (copier le token dans les requêtes suivantes)
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "alice@test.com",
+    "password": "alice1234"
+}
