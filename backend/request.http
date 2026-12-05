@@ -26,3 +26,18 @@ Content-Type: application/json
     "email": "alice@test.com",
     "password": "alice1234"
 }
+
+### Créer une recette
+POST http://localhost:3000/api/recipes
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ALICE>
+
+{
+    "title": "Salade de tomates",
+    "description": "Couper, assaisonner.",
+    "isPublic": false
+}
+
+### Mes recettes
+GET http://localhost:3000/api/recipes?sort=-createdAt
+Authorization: Bearer <TOKEN_ALICE>
