@@ -4,3 +4,15 @@
   padding: 2rem;
   text-align: center;
 }
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 300px;
+  margin: 0 auto 2rem;
+}
+
+.error {
+  color: red;
+}
