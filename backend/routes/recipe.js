@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { Op } from "sequelize";
-import { Recipe } from "../models/index.js";
+import { Recipe, Ingredient, RecipeIngredient } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
 import handleError from "../utils/handle-error.js";
 
@@ -83,6 +83,48 @@ router.delete('/:id', loadRecipe, async (req, res) => {
     if (!canWrite(req.user, req.recipe)) return res.sendStatus(403);
     await req.recipe.destroy();
     res.sendStatus(204);
+});
+
+router.get('/:id/ingredients', loadRecipe, async (req, res) => {
+    if (!canRead(req.user, req.recipe)) return res.sendStatus(403);
+    const ingredients = await req.recipe.getIngredients();
+    res.json(ingredients.map(ingredient => ({
+        id: ingredient.id,
+        name: ingredient.name,
+        quantity: ingredient.RecipeIngredient.quantity
+    })));
+});
+
+router.post('/:id/ingredients', loadRecipe, async (req, res) => {
+    if (!canWrite(req.user, req.recipe)) return res.sendStatus(403);
+    const { ingredientId, quantity } = req.body;
+    const ingredient = await Ingredient.findByPk(Number(ingredientId));
+    if (!ingredient) return res.status(422).json({ ingredientId: ["Veuillez choisir un ingrédient"] });
+    const exists = await RecipeIngredient.findOne({
+        where: { recipeId: req.recipe.id, ingredientId: ingredient.id }
+    });
+    if (exists) return res.status(422).json({ ingredientId: ["Cet ingrédient est déjà dans la recette"] });
+    try {
+        await RecipeIngredient.create({
+            recipeId: req.recipe.id,
+            ingredientId: ingredient.id,
+            quantity
+        });
+        res.status(201).json({ id: ingredient.id, name: ingredient.name, quantity });
+    } catch (error) {
+        handleError(res, error);
+    }
+});
+
+router.delete('/:id/ingredients/:ingredientId', loadRecipe, async (req, res) => {
+    if (!canWrite(req.user, req.recipe)) return res.sendStatus(403);
+    const ingredientId = Number(req.params.ingredientId);
+    if (!Number.isInteger(ingredientId)) return res.sendStatus(422);
+    const nbDeleted = await RecipeIngredient.destroy({
+        where: { recipeId: req.recipe.id, ingredientId }
+    });
+    if (nbDeleted) return res.sendStatus(204);
+    res.sendStatus(404);
 });
 
 export default router;

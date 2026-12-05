@@ -60,6 +60,16 @@ Authorization: Bearer <TOKEN_ALICE>
     "isPublic": false
 }
 
+### Ajouter un ingrédient à la recette 1
+POST http://localhost:3000/api/recipes/1/ingredients
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ALICE>
+
+{
+    "ingredientId": 1,
+    "quantity": "3 pièces"
+}
+
 ### Mes recettes
 GET http://localhost:3000/api/recipes?sort=-createdAt
 Authorization: Bearer <TOKEN_ALICE>
