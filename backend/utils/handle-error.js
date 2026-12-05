@@ -1,5 +1,5 @@
 export default function handleError(res, error) {
-    if (error.name === "SequelizeValidationError") {
+    if (error.name === "SequelizeValidationError" || error.name === "SequelizeUniqueConstraintError") {
         const errors = {};
         for (const item of error.errors) {
             errors[item.path] = [...(errors[item.path] || []), item.message];
