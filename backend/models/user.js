@@ -2,7 +2,13 @@ import { Model, DataTypes } from "sequelize";
 import connection from "./db.js";
 import bcrypt from "bcryptjs";
 
-class User extends Model { };
+class User extends Model {
+    toJSON() {
+        const values = { ...this.get() };
+        delete values.password;
+        return values;
+    }
+};
 
 User.init({
     email: {
@@ -20,6 +26,14 @@ User.init({
         validate: {
             notNull: { msg: "Le mot de passe est obligatoire" },
             notEmpty: { msg: "Le mot de passe est obligatoire" }
+        }
+    },
+    role: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: "USER",
+        validate: {
+            isIn: { args: [["USER", "ADMIN"]], msg: "Le rôle doit être USER ou ADMIN" }
         }
     },
     lastname: DataTypes.STRING,

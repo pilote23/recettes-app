@@ -1,0 +1,95 @@
+### Inscription d'un utilisateur
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "alice@test.com",
+    "password": "alice1234",
+    "firstname": "Alice"
+}
+
+###
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "bob@test.com",
+    "password": "bob1234",
+    "firstname": "Bob"
+}
+
+### Connexion (copier le token dans les requêtes suivantes)
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "alice@test.com",
+    "password": "alice1234"
+}
+
+### Connexion admin
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "admin@admin.com",
+    "password": "admin1234"
+}
+
+### Ingrédient : créé par l'admin (un USER reçoit 403)
+POST http://localhost:3000/api/ingredients
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ADMIN>
+
+{
+    "name": "Tomate"
+}
+
+### Liste des ingrédients
+GET http://localhost:3000/api/ingredients?sort=name
+Authorization: Bearer <TOKEN_ALICE>
+
+### Créer une recette
+POST http://localhost:3000/api/recipes
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ALICE>
+
+{
+    "title": "Salade de tomates",
+    "description": "Couper, assaisonner.",
+    "isPublic": false
+}
+
+### Ajouter un ingrédient à la recette 1
+POST http://localhost:3000/api/recipes/1/ingredients
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ALICE>
+
+{
+    "ingredientId": 1,
+    "quantity": "3 pièces"
+}
+
+### Mes recettes
+GET http://localhost:3000/api/recipes?sort=-createdAt
+Authorization: Bearer <TOKEN_ALICE>
+
+### Créer une liste de courses
+POST http://localhost:3000/api/shopping-lists
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ALICE>
+
+{
+    "name": "Courses du samedi",
+    "isPublic": true
+}
+
+### Ajouter un ingrédient à la liste 1
+POST http://localhost:3000/api/shopping-lists/1/ingredients
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ALICE>
+
+{
+    "ingredientId": 1,
+    "quantity": "1 kg"
+}
