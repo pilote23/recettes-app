@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import api from './api'
 import Login from './views/login'
+import Register from './views/register'
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
@@ -24,6 +25,7 @@ function App() {
     return <>
       <h1>Recettes &amp; courses</h1>
       <Login onLogin={setToken} />
+      <Register />
     </>
   }
 

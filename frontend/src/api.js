@@ -11,7 +11,13 @@ export default async function api(path, method = "GET", body) {
         body: body && JSON.stringify(body)
     });
 
-    if (!response.ok) throw new Error("HTTP " + response.status);
     if (response.status === 204) return null;
-    return response.json();
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+        const error = new Error("HTTP " + response.status);
+        error.status = response.status;
+        error.data = data;
+        throw error;
+    }
+    return data;
 }
