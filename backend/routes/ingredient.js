@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { Ingredient } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
+import checkAdmin from "../middlewares/check-admin.js";
 import handleError from "../utils/handle-error.js";
 
 const router = new Router();
@@ -30,7 +31,7 @@ router.get('', async (req, res) => {
     }
 });
 
-router.post('', async (req, res) => {
+router.post('', checkAdmin, async (req, res) => {
     const { id, ...data } = req.body;
     try {
         const ingredient = await Ingredient.create(data);
@@ -49,7 +50,7 @@ router.get('/:id', async (req, res) => {
     res.sendStatus(404);
 });
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', checkAdmin, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return res.sendStatus(422);
     const { id: bodyId, ...data } = req.body;
@@ -65,7 +66,7 @@ router.patch('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', checkAdmin, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return res.sendStatus(422);
     const nbDeleted = await Ingredient.destroy({

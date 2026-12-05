@@ -27,6 +27,28 @@ Content-Type: application/json
     "password": "alice1234"
 }
 
+### Connexion admin
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
+
+{
+    "email": "admin@admin.com",
+    "password": "admin1234"
+}
+
+### Ingrédient : créé par l'admin (un USER reçoit 403)
+POST http://localhost:3000/api/ingredients
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ADMIN>
+
+{
+    "name": "Tomate"
+}
+
+### Liste des ingrédients
+GET http://localhost:3000/api/ingredients?sort=name
+Authorization: Bearer <TOKEN_ALICE>
+
 ### Créer une recette
 POST http://localhost:3000/api/recipes
 Content-Type: application/json
