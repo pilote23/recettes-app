@@ -63,3 +63,13 @@ Authorization: Bearer <TOKEN_ALICE>
 ### Mes recettes
 GET http://localhost:3000/api/recipes?sort=-createdAt
 Authorization: Bearer <TOKEN_ALICE>
+
+### Créer une liste de courses
+POST http://localhost:3000/api/shopping-lists
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ALICE>
+
+{
+    "name": "Courses du samedi",
+    "isPublic": true
+}
