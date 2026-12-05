@@ -83,3 +83,13 @@ Authorization: Bearer <TOKEN_ALICE>
     "name": "Courses du samedi",
     "isPublic": true
 }
+
+### Ajouter un ingrédient à la liste 1
+POST http://localhost:3000/api/shopping-lists/1/ingredients
+Content-Type: application/json
+Authorization: Bearer <TOKEN_ALICE>
+
+{
+    "ingredientId": 1,
+    "quantity": "1 kg"
+}

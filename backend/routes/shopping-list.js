@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { Op } from "sequelize";
-import { ShoppingList } from "../models/index.js";
+import { ShoppingList, Ingredient, ShoppingListIngredient } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
 import handleError from "../utils/handle-error.js";
 
@@ -82,6 +82,49 @@ router.delete('/:id', loadShoppingList, async (req, res) => {
     if (!canWrite(req.user, req.shoppingList)) return res.sendStatus(403);
     await req.shoppingList.destroy();
     res.sendStatus(204);
+});
+
+// Sous-ressource : ingrédients d'une liste de courses
+router.get('/:id/ingredients', loadShoppingList, async (req, res) => {
+    if (!canRead(req.user, req.shoppingList)) return res.sendStatus(403);
+    const ingredients = await req.shoppingList.getIngredients();
+    res.json(ingredients.map(ingredient => ({
+        id: ingredient.id,
+        name: ingredient.name,
+        quantity: ingredient.ShoppingListIngredient.quantity
+    })));
+});
+
+router.post('/:id/ingredients', loadShoppingList, async (req, res) => {
+    if (!canWrite(req.user, req.shoppingList)) return res.sendStatus(403);
+    const { ingredientId, quantity } = req.body;
+    const ingredient = await Ingredient.findByPk(Number(ingredientId));
+    if (!ingredient) return res.status(422).json({ ingredientId: ["Veuillez choisir un ingrédient"] });
+    const exists = await ShoppingListIngredient.findOne({
+        where: { shoppingListId: req.shoppingList.id, ingredientId: ingredient.id }
+    });
+    if (exists) return res.status(422).json({ ingredientId: ["Cet ingrédient est déjà dans la liste"] });
+    try {
+        await ShoppingListIngredient.create({
+            shoppingListId: req.shoppingList.id,
+            ingredientId: ingredient.id,
+            quantity
+        });
+        res.status(201).json({ id: ingredient.id, name: ingredient.name, quantity });
+    } catch (error) {
+        handleError(res, error);
+    }
+});
+
+router.delete('/:id/ingredients/:ingredientId', loadShoppingList, async (req, res) => {
+    if (!canWrite(req.user, req.shoppingList)) return res.sendStatus(403);
+    const ingredientId = Number(req.params.ingredientId);
+    if (!Number.isInteger(ingredientId)) return res.sendStatus(422);
+    const nbDeleted = await ShoppingListIngredient.destroy({
+        where: { shoppingListId: req.shoppingList.id, ingredientId }
+    });
+    if (nbDeleted) return res.sendStatus(204);
+    res.sendStatus(404);
 });
 
 export default router;
