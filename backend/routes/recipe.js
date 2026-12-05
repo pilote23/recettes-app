@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { Op } from "sequelize";
 import { Recipe } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
 import handleError from "../utils/handle-error.js";
@@ -6,6 +7,23 @@ import handleError from "../utils/handle-error.js";
 const router = new Router();
 
 router.use(checkAuth);
+
+function canRead(user, recipe) {
+    return user.role === "ADMIN" || recipe.userId === user.id || recipe.isPublic;
+}
+
+function canWrite(user, recipe) {
+    return user.role === "ADMIN" || recipe.userId === user.id;
+}
+
+async function loadRecipe(req, res, next) {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) return res.sendStatus(422);
+    const recipe = await Recipe.findByPk(id);
+    if (!recipe) return res.sendStatus(404);
+    req.recipe = recipe;
+    next();
+}
 
 router.get('', async (req, res) => {
     const { page, itemsPerPage = 10, sort, ...filters } = req.query;
@@ -19,9 +37,13 @@ router.get('', async (req, res) => {
         const key = sort[0] === "-" ? sort.slice(1) : sort;
         othersParams.order = [[key, direction]];
     }
+    const where = { ...filters };
+    if (req.user.role !== "ADMIN") {
+        where[Op.or] = [{ userId: req.user.id }, { isPublic: true }];
+    }
     try {
         const recipes = await Recipe.findAll({
-            where: { ...filters, userId: req.user.id },
+            where,
             ...othersParams
         });
         res.json(recipes);
@@ -41,42 +63,26 @@ router.post('', async (req, res) => {
     }
 });
 
-router.get('/:id', async (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id)) return res.sendStatus(422);
-    const recipe = await Recipe.findOne({
-        where: { id, userId: req.user.id }
-    });
-
-    if (recipe) return res.json(recipe);
-    res.sendStatus(404);
+router.get('/:id', loadRecipe, (req, res) => {
+    if (!canRead(req.user, req.recipe)) return res.sendStatus(403);
+    res.json(req.recipe);
 });
 
-router.patch('/:id', async (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id)) return res.sendStatus(422);
-    const { id: bodyId, userId, ...data } = req.body;
+router.patch('/:id', loadRecipe, async (req, res) => {
+    if (!canWrite(req.user, req.recipe)) return res.sendStatus(403);
+    const { id, userId, ...data } = req.body;
     try {
-        const [nbUpdated, [recipe]] = await Recipe.update(data, {
-            where: { id, userId: req.user.id },
-            returning: true
-        });
-        if (nbUpdated) return res.json(recipe);
-        res.sendStatus(404);
+        await req.recipe.update(data);
+        res.json(req.recipe);
     } catch (error) {
         handleError(res, error);
     }
 });
 
-router.delete('/:id', async (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id)) return res.sendStatus(422);
-    const nbDeleted = await Recipe.destroy({
-        where: { id, userId: req.user.id }
-    });
-
-    if (nbDeleted) return res.sendStatus(204);
-    res.sendStatus(404);
+router.delete('/:id', loadRecipe, async (req, res) => {
+    if (!canWrite(req.user, req.recipe)) return res.sendStatus(403);
+    await req.recipe.destroy();
+    res.sendStatus(204);
 });
 
 export default router;

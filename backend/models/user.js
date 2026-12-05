@@ -2,7 +2,13 @@ import { Model, DataTypes } from "sequelize";
 import connection from "./db.js";
 import bcrypt from "bcryptjs";
 
-class User extends Model { };
+class User extends Model {
+    toJSON() {
+        const values = { ...this.get() };
+        delete values.password;
+        return values;
+    }
+};
 
 User.init({
     email: {
