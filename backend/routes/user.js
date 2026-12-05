@@ -1,11 +1,17 @@
 import { Router } from "express";
 import { User } from "../models/index.js";
 import checkAuth from "../middlewares/check-auth.js";
+import checkAdmin from "../middlewares/check-admin.js";
 import handleError from "../utils/handle-error.js";
 
 const router = new Router();
 
-router.get('', checkAuth, async (req, res) => {
+function checkSelfOrAdmin(req, res, next) {
+    if (req.user.role !== "ADMIN" && Number(req.params.id) !== req.user.id) return res.sendStatus(403);
+    next();
+}
+
+router.get('', checkAuth, checkAdmin, async (req, res) => {
     const { page, itemsPerPage = 10, sort, ...filters } = req.query;
     const othersParams = {};
     if (page) {
@@ -29,7 +35,7 @@ router.get('', checkAuth, async (req, res) => {
 });
 
 router.post('', async (req, res) => {
-    const { id, ...data } = req.body;
+    const { id, role, ...data } = req.body;
     try {
         const user = await User.create(data);
         res.status(201).json(user);
@@ -38,7 +44,7 @@ router.post('', async (req, res) => {
     }
 });
 
-router.get('/:id', checkAuth, async (req, res) => {
+router.get('/:id', checkAuth, checkSelfOrAdmin, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return res.sendStatus(422);
     const user = await User.findByPk(id);
@@ -47,10 +53,12 @@ router.get('/:id', checkAuth, async (req, res) => {
     res.sendStatus(404);
 });
 
-router.patch('/:id', checkAuth, async (req, res) => {
+router.patch('/:id', checkAuth, checkSelfOrAdmin, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return res.sendStatus(422);
     const { id: bodyId, ...data } = req.body;
+    // Seul un admin peut changer un rôle
+    if (req.user.role !== "ADMIN") delete data.role;
     try {
         const user = await User.findByPk(id);
         if (!user) return res.sendStatus(404);
@@ -61,7 +69,7 @@ router.patch('/:id', checkAuth, async (req, res) => {
     }
 });
 
-router.delete('/:id', checkAuth, async (req, res) => {
+router.delete('/:id', checkAuth, checkAdmin, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return res.sendStatus(422);
     const nbDeleted = await User.destroy({

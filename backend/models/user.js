@@ -22,6 +22,14 @@ User.init({
             notEmpty: { msg: "Le mot de passe est obligatoire" }
         }
     },
+    role: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: "USER",
+        validate: {
+            isIn: { args: [["USER", "ADMIN"]], msg: "Le rôle doit être USER ou ADMIN" }
+        }
+    },
     lastname: DataTypes.STRING,
     firstname: DataTypes.STRING
 }, {
