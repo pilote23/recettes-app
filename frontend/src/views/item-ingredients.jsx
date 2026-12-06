@@ -41,6 +41,17 @@ export default function ItemIngredientsView({ user, resource, item, onBack }) {
     }
 
     if (ingredients === undefined) return <p>Chargement...</p>;
+    if (!isOwnerOrAdmin) return <>
+        <MyButton content="← Retour" handleClick={onBack} />
+        <h2>Ingrédients de « {item.title || item.name} »</h2>
+        {ingredients.length === 0 && <p>Aucun ingrédient</p>}
+        <ul className="plain-list">
+            {ingredients.map(ingredient => <li key={ingredient.id}>
+                {ingredient.quantity && <span className="quantity">{ingredient.quantity}</span>}
+                {ingredient.name}
+            </li>)}
+        </ul>
+    </>
 
     return <>
         <MyButton content="← Retour" handleClick={onBack} />

@@ -7,9 +7,8 @@ export default function MyButton({
 }) {
     return <ButtonComponent
         onClick={handleClick}
-        style={{ color }}
         {...otherProps}
-        className="button"
+        className={color === "red" ? "button button-danger" : "button"}
     >
         {content}
     </ButtonComponent>

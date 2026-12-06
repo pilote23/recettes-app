@@ -38,6 +38,14 @@ export default function IngredientsView({ user }) {
 
     if (ingredients === undefined) return <p>Chargement...</p>;
 
+    if (!isAdmin) return <>
+        <h2>Ingrédients</h2>
+        {ingredients.length === 0 && <p>Aucun ingrédient</p>}
+        <ul className="plain-list columns">
+            {ingredients.map(ingredient => <li key={ingredient.id}>{ingredient.name}</li>)}
+        </ul>
+    </>
+
     return <>
         <h2>Ingrédients</h2>
         <CrudTable

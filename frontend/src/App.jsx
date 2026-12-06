@@ -37,20 +37,31 @@ function App() {
   if (!user) {
     return <>
       <h1>Recettes &amp; courses</h1>
-      <Login onLogin={setToken} />
-      <Register />
+      <div className="auth">
+        <Login onLogin={setToken} />
+        <Register />
+      </div>
     </>
   }
 
+  function current(name) {
+    return !opened && view === name ? "page" : undefined;
+  }
+
   return <>
-    <header>
-      <p>Connecté : {user.email} ({user.role})</p>
+    <header className="site-header">
+      <div className="site-top">
+        <span className="site-title">Recettes &amp; courses</span>
+        <p className="user">
+          {user.email}{user.role === "ADMIN" && " (admin)"}
+          <MyButton content="Déconnexion" color="red" handleClick={() => setToken(null)} />
+        </p>
+      </div>
       <nav>
-        <MyButton content="Recettes" handleClick={() => changeView("recipes")} />
-        <MyButton content="Listes de courses" handleClick={() => changeView("shopping-lists")} />
-        <MyButton content="Ingrédients" handleClick={() => changeView("ingredients")} />
-        {user.role === "ADMIN" && <MyButton content="Utilisateurs" handleClick={() => changeView("users")} />}
-        <MyButton content="Déconnexion" color="red" handleClick={() => setToken(null)} />
+        <MyButton content="Recettes" aria-current={current("recipes")} handleClick={() => changeView("recipes")} />
+        <MyButton content="Listes de courses" aria-current={current("shopping-lists")} handleClick={() => changeView("shopping-lists")} />
+        <MyButton content="Ingrédients" aria-current={current("ingredients")} handleClick={() => changeView("ingredients")} />
+        {user.role === "ADMIN" && <MyButton content="Utilisateurs" aria-current={current("users")} handleClick={() => changeView("users")} />}
       </nav>
     </header>
 

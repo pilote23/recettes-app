@@ -85,7 +85,7 @@ export default function CrudTable({
     function renderInput(column, item, onChange) {
         const value = item[column.key] ?? "";
         if (column.type === "textarea") {
-            return <textarea name={column.key} value={value} onChange={onChange}></textarea>;
+            return <textarea rows={1} name={column.key} value={value} onChange={onChange}></textarea>;
         }
         if (column.type === "checkbox") {
             return <input type="checkbox" name={column.key} checked={!!item[column.key]} onChange={onChange} />;
@@ -99,7 +99,11 @@ export default function CrudTable({
         return <input name={column.key} value={value} onChange={onChange} placeholder={column.placeholder} />;
     }
 
-    const hasActions = onAdd || onSave || onDelete || renderActions;
+    // La colonne "Actions" n'est affichée que si au moins une ligne a une action
+    function rowHasActions(item) {
+        return renderActions || (onSave && canEdit(item)) || (onDelete && canDelete(item));
+    }
+    const hasActions = onAdd || items.some(rowHasActions);
 
     return <>
         <table>
@@ -111,12 +115,12 @@ export default function CrudTable({
             </thead>
             <tbody>
                 {items.length === 0 && <tr>
-                    <td colSpan={columns.length + 1}>Aucun élément</td>
+                    <td colSpan={columns.length + (hasActions ? 1 : 0)}>Aucun élément</td>
                 </tr>}
                 {items.map(item => <Fragment key={item.id}>
                     <tr>
                         {columns.map(column => <td key={column.key}>{renderValue(column, item)}</td>)}
-                        {hasActions && <td>
+                        {hasActions && <td className="actions">
                             {renderActions && renderActions(item)}
                             {onSave && canEdit(item) && editItem?.id !== item.id && <MyButton content="Modifier" handleClick={() => setEditItem({ ...item })} />}
                             {onSave && canEdit(item) && editItem?.id === item.id && <MyButton content="Annuler" handleClick={() => setEditItem(null)} />}
@@ -127,7 +131,7 @@ export default function CrudTable({
                         {columns.map(column => <td key={column.key}>
                             {column.editable === false ? renderValue(column, item) : renderInput(column, editItem, handleChange)}
                         </td>)}
-                        <td>
+                        <td className="actions">
                             <MyButton content="Enregistrer" handleClick={handleSave} />
                         </td>
                     </tr>}
@@ -138,7 +142,7 @@ export default function CrudTable({
                     {columns.map(column => <td key={column.key}>
                         {column.editable !== false && renderInput(column, addItem, handleAddChange)}
                     </td>)}
-                    <td>
+                    <td className="actions">
                         <MyButton content="Ajouter" handleClick={handleAdd} />
                     </td>
                 </tr>

@@ -17,6 +17,7 @@ const COLUMNS = [
 
 export default function ShoppingListsView({ user, onOpen }) {
     const [shoppingLists, setShoppingLists] = useState();
+    const columns = user.role === "ADMIN" ? COLUMNS : COLUMNS.filter(column => column.key !== "id" && column.key !== "userId");
 
     useEffect(() => {
         api("/shopping-lists").then(data => setShoppingLists(data));
@@ -48,7 +49,7 @@ export default function ShoppingListsView({ user, onOpen }) {
     return <>
         <h2>Listes de courses</h2>
         <CrudTable
-            columns={COLUMNS}
+            columns={columns}
             items={shoppingLists}
             defaultItem={DEFAULT_ITEM}
             onAdd={handleAdd}
