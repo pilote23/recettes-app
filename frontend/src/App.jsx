@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 import api from './api'
+import MyButton from './components/button'
 import Login from './views/login'
 import Register from './views/register'
 
@@ -31,8 +32,10 @@ function App() {
 
   return <>
     <header>
-      <p>Connecté : {user.email}</p>
-      <button onClick={() => setToken(null)}>Déconnexion</button>
+      <p>Connecté : {user.email} ({user.role})</p>
+      <nav>
+        <MyButton content="Déconnexion" color="red" handleClick={() => setToken(null)} />
+      </nav>
     </header>
   </>
 }
