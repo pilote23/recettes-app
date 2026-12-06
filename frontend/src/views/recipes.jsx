@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api";
 import CrudTable from "../components/crud-table";
+import MyButton from "../components/button";
 
 const DEFAULT_ITEM = {
     title: "",
@@ -16,7 +17,7 @@ const COLUMNS = [
     { key: "userId", label: "Auteur (id)", editable: false }
 ];
 
-export default function RecipesView({ user }) {
+export default function RecipesView({ user, onOpen }) {
     const [recipes, setRecipes] = useState();
 
     useEffect(() => {
@@ -58,6 +59,7 @@ export default function RecipesView({ user }) {
             onDelete={handleDelete}
             canEdit={isOwnerOrAdmin}
             canDelete={isOwnerOrAdmin}
+            renderActions={(recipe) => <MyButton content="Ingrédients" handleClick={() => onOpen(recipe)} />}
         />
     </>
 }

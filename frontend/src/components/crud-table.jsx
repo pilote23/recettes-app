@@ -9,7 +9,8 @@ export default function CrudTable({
     onSave,
     onDelete,
     canEdit = () => true,
-    canDelete = () => true
+    canDelete = () => true,
+    renderActions
 }) {
     const [editItem, setEditItem] = useState(null);
     const [addItem, setAddItem] = useState(defaultItem);
@@ -70,6 +71,7 @@ export default function CrudTable({
     function renderValue(column, item) {
         const value = item[column.key];
         if (column.type === "checkbox") return value ? "Oui" : "Non";
+        if (column.type === "select") return column.options.find(option => String(option.value) === String(value))?.label;
         return value;
     }
 
@@ -81,10 +83,16 @@ export default function CrudTable({
         if (column.type === "checkbox") {
             return <input type="checkbox" name={column.key} checked={!!item[column.key]} onChange={onChange} />;
         }
+        if (column.type === "select") {
+            return <select name={column.key} value={value} onChange={onChange}>
+                <option value="">--</option>
+                {column.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>;
+        }
         return <input name={column.key} value={value} onChange={onChange} placeholder={column.placeholder} />;
     }
 
-    const hasActions = onAdd || onSave || onDelete;
+    const hasActions = onAdd || onSave || onDelete || renderActions;
 
     return <>
         <table>
@@ -102,6 +110,7 @@ export default function CrudTable({
                     <tr>
                         {columns.map(column => <td key={column.key}>{renderValue(column, item)}</td>)}
                         {hasActions && <td>
+                            {renderActions && renderActions(item)}
                             {onSave && canEdit(item) && editItem?.id !== item.id && <MyButton content="Modifier" handleClick={() => setEditItem({ ...item })} />}
                             {onSave && canEdit(item) && editItem?.id === item.id && <MyButton content="Annuler" handleClick={() => setEditItem(null)} />}
                             {onDelete && canDelete(item) && <MyButton content="Supprimer" color="red" handleClick={() => handleDelete(item)} />}
