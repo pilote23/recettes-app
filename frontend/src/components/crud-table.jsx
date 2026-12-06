@@ -7,7 +7,9 @@ export default function CrudTable({
     defaultItem = {},
     onAdd,
     onSave,
-    onDelete
+    onDelete,
+    canEdit = () => true,
+    canDelete = () => true
 }) {
     const [editItem, setEditItem] = useState(null);
     const [addItem, setAddItem] = useState(defaultItem);
@@ -82,12 +84,14 @@ export default function CrudTable({
         return <input name={column.key} value={value} onChange={onChange} placeholder={column.placeholder} />;
     }
 
+    const hasActions = onAdd || onSave || onDelete;
+
     return <>
         <table>
             <thead>
                 <tr>
                     {columns.map(column => <th key={column.key}>{column.label}</th>)}
-                    <th>Actions</th>
+                    {hasActions && <th>Actions</th>}
                 </tr>
             </thead>
             <tbody>
@@ -97,11 +101,11 @@ export default function CrudTable({
                 {items.map(item => <Fragment key={item.id}>
                     <tr>
                         {columns.map(column => <td key={column.key}>{renderValue(column, item)}</td>)}
-                        <td>
-                            {onSave && editItem?.id !== item.id && <MyButton content="Modifier" handleClick={() => setEditItem({ ...item })} />}
-                            {onSave && editItem?.id === item.id && <MyButton content="Annuler" handleClick={() => setEditItem(null)} />}
-                            {onDelete && <MyButton content="Supprimer" color="red" handleClick={() => handleDelete(item)} />}
-                        </td>
+                        {hasActions && <td>
+                            {onSave && canEdit(item) && editItem?.id !== item.id && <MyButton content="Modifier" handleClick={() => setEditItem({ ...item })} />}
+                            {onSave && canEdit(item) && editItem?.id === item.id && <MyButton content="Annuler" handleClick={() => setEditItem(null)} />}
+                            {onDelete && canDelete(item) && <MyButton content="Supprimer" color="red" handleClick={() => handleDelete(item)} />}
+                        </td>}
                     </tr>
                     {editItem?.id === item.id && <tr>
                         {columns.map(column => <td key={column.key}>

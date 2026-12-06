@@ -5,12 +5,30 @@
   text-align: center;
 }
 
+nav {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
 form {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   max-width: 300px;
   margin: 0 auto 2rem;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 0 auto;
+}
+
+th,
+td {
+  border: 1px solid #555;
+  padding: 0.4rem 0.6rem;
 }
 
 .error {
