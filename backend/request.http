@@ -1,11 +1,12 @@
-### Inscription d'un utilisateur
+### Inscription d'un utilisateur (le champ role est ignoré)
 POST http://localhost:3000/api/users
 Content-Type: application/json
 
 {
     "email": "alice@test.com",
     "password": "alice1234",
-    "firstname": "Alice"
+    "firstname": "Alice",
+    "role": "ADMIN"
 }
 
 ###
@@ -70,9 +71,29 @@ Authorization: Bearer <TOKEN_ALICE>
     "quantity": "3 pièces"
 }
 
-### Mes recettes
+### Mes recettes + recettes publiques
 GET http://localhost:3000/api/recipes?sort=-createdAt
 Authorization: Bearer <TOKEN_ALICE>
+
+### Restriction : Bob lit la recette privée d'Alice => 403
+GET http://localhost:3000/api/recipes/1
+Authorization: Bearer <TOKEN_BOB>
+
+### Restriction : Bob modifie la recette d'Alice => 403
+PATCH http://localhost:3000/api/recipes/1
+Content-Type: application/json
+Authorization: Bearer <TOKEN_BOB>
+
+{
+    "title": "Hacked"
+}
+
+### Restriction : Bob liste les utilisateurs => 403
+GET http://localhost:3000/api/users
+Authorization: Bearer <TOKEN_BOB>
+
+### Restriction : sans token => 401
+GET http://localhost:3000/api/recipes
 
 ### Créer une liste de courses
 POST http://localhost:3000/api/shopping-lists
