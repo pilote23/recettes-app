@@ -33,7 +33,7 @@ export default function Register() {
         <input name="firstname" placeholder="Prénom" />
         <input name="lastname" placeholder="Nom" />
         <input type="submit" value="S'inscrire" />
-        {success && <p>Compte créé, vous pouvez vous connecter.</p>}
+        {success && <p className="success">Compte créé, vous pouvez vous connecter.</p>}
         {Object.entries(errors).map(([key, messages]) => <p key={key} className="error">
             {messages.join(", ")}
         </p>)}

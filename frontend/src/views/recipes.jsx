@@ -19,6 +19,7 @@ const COLUMNS = [
 
 export default function RecipesView({ user, onOpen }) {
     const [recipes, setRecipes] = useState();
+    const columns = user.role === "ADMIN" ? COLUMNS : COLUMNS.filter(column => column.key !== "id" && column.key !== "userId");
 
     useEffect(() => {
         api("/recipes").then(data => setRecipes(data));
@@ -51,7 +52,7 @@ export default function RecipesView({ user, onOpen }) {
     return <>
         <h2>Recettes</h2>
         <CrudTable
-            columns={COLUMNS}
+            columns={columns}
             items={recipes}
             defaultItem={DEFAULT_ITEM}
             onAdd={handleAdd}
