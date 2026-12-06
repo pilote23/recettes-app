@@ -1,6 +1,12 @@
 import { Fragment, useState } from "react";
 import MyButton from "./button";
 
+const STATUS_MESSAGES = {
+    401: "Session expirée, reconnectez-vous",
+    403: "Vous n'avez pas les droits pour cette action",
+    404: "Élément introuvable"
+};
+
 export default function CrudTable({
     columns,
     items,
@@ -18,7 +24,7 @@ export default function CrudTable({
 
     function handleError(error) {
         if (error.status === 422 && error.data) return setErrors(error.data);
-        setErrors({ erreur: ["Une erreur est survenue, réessayez plus tard"] });
+        setErrors({ erreur: [STATUS_MESSAGES[error.status] || "Une erreur est survenue, réessayez plus tard"] });
     }
 
     function getValue(event) {
@@ -63,6 +69,7 @@ export default function CrudTable({
     }
 
     function handleDelete(item) {
+        if (!confirm("Confirmer la suppression ?")) return;
         onDelete(item)
             .then(() => setErrors({}))
             .catch(handleError);

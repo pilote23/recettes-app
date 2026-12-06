@@ -17,7 +17,13 @@ ShoppingListIngredient.init({
         allowNull: false,
         validate: {
             notNull: { msg: "La quantité est obligatoire" },
-            notEmpty: { msg: "La quantité est obligatoire" }
+            notEmpty: { msg: "La quantité est obligatoire" },
+            isPositive(value) {
+                if (value === "") return;
+                if (!(parseFloat(String(value).replace(",", ".")) > 0)) {
+                    throw new Error("La quantité doit commencer par un nombre positif (ex : 3, 1.5 kg)");
+                }
+            }
         }
     }
 }, {
